@@ -116,14 +116,7 @@ export class Chromium extends BrowserType {
   }
 
   private async _connectOverCDPImpl(progress: Progress, transport: ConnectionTransport, closeAndWait: () => Promise<void>, options: types.LaunchOptions & { isLocal?: boolean, noDefaults?: boolean, isWebView?: boolean, artifactsDir?: string }, onClose?: () => Promise<void>) {
-    let artifactsDir: string;
     const tempDirectories: string[] = [];
-    if (options.artifactsDir) {
-      artifactsDir = options.artifactsDir;
-    } else {
-      artifactsDir = await progress.race(fs.promises.mkdtemp(ARTIFACTS_FOLDER));
-      tempDirectories.push(artifactsDir);
-    }
     const doCleanup = async () => {
       await removeFolders(tempDirectories);
       const cb = onClose;
@@ -137,6 +130,14 @@ export class Chromium extends BrowserType {
     };
 
     try {
+      // Inside the try so a failed or timed out mkdtemp still closes the transport.
+      let artifactsDir: string;
+      if (options.artifactsDir) {
+        artifactsDir = options.artifactsDir;
+      } else {
+        artifactsDir = await progress.race(fs.promises.mkdtemp(ARTIFACTS_FOLDER));
+        tempDirectories.push(artifactsDir);
+      }
       const browserProcess: BrowserProcess = { close: doClose, kill: doClose };
       const persistent: types.BrowserContextOptions = {
         noDefaultViewport: true,
