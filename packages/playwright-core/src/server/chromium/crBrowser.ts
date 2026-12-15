@@ -31,6 +31,7 @@ import { saveProtocolStream } from './crProtocolHelper';
 import { CRServiceWorker } from './crServiceWorker';
 
 import type { InitScript } from '../page';
+import type { NewPageOptions } from '../browserContext';
 import type { ConnectionTransport } from '../transport';
 import type * as types from '../types';
 import type { HttpCredentials } from '@protocol/structs';
@@ -378,8 +379,10 @@ export class CRBrowserContext extends BrowserContext<CREventsMap> {
     return this._crPages().map(crPage => crPage._page);
   }
 
-  override async doCreateNewPage(): Promise<Page> {
-    const { targetId } = await this._browser._session.send('Target.createTarget', { url: 'about:blank', browserContextId: this._browserContextId });
+  override async doCreateNewPage(options?: NewPageOptions): Promise<Page> {
+    // idleTimeoutMs is not CDP: the playwriter relay reads and removes it
+    const params: Protocol.Target.createTargetParameters & NewPageOptions = { url: 'about:blank', browserContextId: this._browserContextId, idleTimeoutMs: options?.idleTimeoutMs };
+    const { targetId } = await this._browser._session.send('Target.createTarget', params);
     return this._browser._crPages.get(targetId)!._page;
   }
 

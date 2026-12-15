@@ -47,6 +47,9 @@ import type * as types from './types';
 import type * as channels from './channels';
 import type { HttpCredentials } from '@protocol/structs';
 
+// playwriter: forwarded to Target.createTarget for the relay
+export type NewPageOptions = { idleTimeoutMs?: number };
+
 const BrowserContextEvent = {
   Console: 'console',
   Close: 'close',
@@ -279,7 +282,7 @@ export abstract class BrowserContext<EM extends EventMap = EventMap> extends Sdk
 
   // BrowserContext methods.
   abstract possiblyUninitializedPages(): Page[];
-  abstract doCreateNewPage(): Promise<Page>;
+  abstract doCreateNewPage(options?: NewPageOptions): Promise<Page>;
   abstract addCookies(cookies: channels.SetNetworkCookie[]): Promise<void>;
   abstract setGeolocation(geolocation?: types.Geolocation): Promise<void>;
   abstract setUserAgent(userAgent: string | undefined): Promise<void>;
@@ -575,11 +578,11 @@ export abstract class BrowserContext<EM extends EventMap = EventMap> extends Sdk
       throw flushError;
   }
 
-  async newPage(progress: Progress, forStorageState?: boolean): Promise<Page> {
+  async newPage(progress: Progress, forStorageState?: boolean, options?: NewPageOptions): Promise<Page> {
     let page: Page | undefined;
     try {
       this._creatingStorageStatePage = !!forStorageState;
-      page = await progress.race(this.doCreateNewPage());
+      page = await progress.race(this.doCreateNewPage(options));
       const pageOrError = await progress.race(page.waitForInitializedOrError());
       if (pageOrError instanceof Page) {
         if (pageOrError.isClosed())

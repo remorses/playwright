@@ -99,6 +99,9 @@ BrowserContext:
 
     newPage:
       title: Create page
+      parameters:
+        # playwriter: the relay closes the tab after its session was idle this long
+        idleTimeoutMs: int?
       returns:
         page: Page
 

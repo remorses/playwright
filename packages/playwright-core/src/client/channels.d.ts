@@ -1500,8 +1500,12 @@ export type BrowserContextGrantPermissionsOptions = {
   origin?: string,
 };
 export type BrowserContextGrantPermissionsResult = void;
-export type BrowserContextNewPageParams = {};
-export type BrowserContextNewPageOptions = {};
+export type BrowserContextNewPageParams = {
+  idleTimeoutMs?: number,
+};
+export type BrowserContextNewPageOptions = {
+  idleTimeoutMs?: number,
+};
 export type BrowserContextNewPageResult = {
   page: PageChannel,
 };

@@ -1041,6 +1041,13 @@ named `page`, but it can be a `Page` or `Frame` type.
 
 Creates a new page in the browser context.
 
+### option: BrowserContext.newPage.idleTimeoutMs
+* since: v1.64
+* langs: js
+- `idleTimeoutMs` <[int]>
+
+Playwriter only: the relay closes the tab once its session was idle for this many milliseconds (minimum 1000). A CLI session is idle while no execute runs, an SDK session while no process is connected. `handoff` on the page keeps it open.
+
 ## method: BrowserContext.pages
 * since: v1.8
 - returns: <[Array]<[Page]>>

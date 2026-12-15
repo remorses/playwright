@@ -10411,8 +10411,16 @@ export interface BrowserContext {
 
   /**
    * Creates a new page in the browser context.
+   * @param options
    */
-  newPage(): Promise<Page>;
+  newPage(options?: {
+    /**
+     * Playwriter only: the relay closes the tab once its session was idle for this many milliseconds (minimum 1000). A
+     * CLI session is idle while no execute runs, an SDK session while no process is connected. `handoff` on the page
+     * keeps it open.
+     */
+    idleTimeoutMs?: number;
+  }): Promise<Page>;
 
   /**
    * Returns all open pages in the context.
@@ -11325,8 +11333,8 @@ export interface Browser {
    * This is a convenience API that should only be used for the single-page scenarios and short snippets. Production
    * code and testing frameworks should explicitly create
    * [browser.newContext([options])](https://playwright.dev/docs/api/class-browser#browser-new-context) followed by the
-   * [browserContext.newPage()](https://playwright.dev/docs/api/class-browsercontext#browser-context-new-page) to
-   * control their exact life times.
+   * [browserContext.newPage([options])](https://playwright.dev/docs/api/class-browsercontext#browser-context-new-page)
+   * to control their exact life times.
    * @param options
    */
   newPage(options?: {
