@@ -1,5 +1,10 @@
 # @xmorse/playwright-core
 
+## 1.65.0
+
+1. Open a self-closing tab with `await context.newPage({ idleTimeoutMs: 600_000 })`. The Playwriter relay closes it after ten minutes of session inactivity.
+2. `connectOverCDP()` now closes the WebSocket if it cannot create its temporary folder. This prevents retries from accumulating stale clients. [#156](https://github.com/remorses/playwriter/issues/156)
+
 ## 1.64.0
 
 1. **Based on Playwright 1.64.1** — the same version as `@playwriter/patchright-core`. All fork APIs keep working: `page.targetId()`, `page.sessionId()`, `frame.frameId()`, `context.getExistingCDPSession()`, `page.onMouseAction`, `locator.selector()`, `browserType.runWithAbortSignal()` and actionability reasons in timeout errors.
